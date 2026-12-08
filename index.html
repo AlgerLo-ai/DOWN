@@ -891,8 +891,8 @@ const touch = [{l: false, r: false}, {l: false, r: false}];
 const IS_APP = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const AD_ON = IS_APP || /[?&]ad(&|=|$)/.test(location.search);
 const ADMOB = {
-  bannerId: 'ca-app-pub-3940256099942544/6300978111',   // 目前是 Google 官方測試橫幅 ID，上架前換成自己的廣告單元 ID
-  testing: true,                                         // 換成正式 ID 後改成 false
+  bannerId: 'ca-app-pub-2044285619613829/7527128348',   // 正式橫幅廣告單元 ID（測試時改回 Google 測試 ID：ca-app-pub-3940256099942544/6300978111）
+  testing: false,                                        // 改成 true 會顯示測試廣告
 };
 function adSlotH() { const el = $('adslot'); return el && el.classList.contains('on') ? el.offsetHeight : 0; }
 async function initAds() {
@@ -1107,7 +1107,7 @@ function drawArt(W, H, o = {}) {
   for (let x = (W / 2) % sw - sw; x < W; x += sw) { ctx.moveTo(x, sy); ctx.lineTo(x + sw / 2, sy + sh); ctx.lineTo(x + sw, sy); }
   ctx.fill(); ctx.stroke();
   // 主角：往右狂奔＋殘影＋加速線
-  const k = (o.k || 1) * U * 1.45, cx = W / 2 + 4 * k, cy = (o.cy || 0.56) * H;
+  const k = (o.k || 1) * U * 1.45, cx = (o.cx || 0.5) * W + 4 * k, cy = (o.cy || 0.56) * H;
   ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);
   const pl = { colors: PCOLORS[0], face: 1, alive: true, ground: true, moving: true, walkT: Math.PI / 44, hurtT: 0 };
   drawNormal(-40, 15, 68, 12);
@@ -1123,13 +1123,24 @@ function drawArt(W, H, o = {}) {
   if (o.title) {
     const fs = o.title * U;
     ctx.font = `900 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const ty = (o.titleY || 0.8) * H;
-    ctx.fillStyle = '#8a5a00'; ctx.fillText('老朋友下樓梯', W / 2, ty + fs * 0.08);
-    ctx.fillStyle = '#ffd24a'; ctx.fillText('老朋友下樓梯', W / 2, ty);
+    const ty = (o.titleY || 0.8) * H, tx = (o.titleX || 0.5) * W;
+    ctx.fillStyle = '#8a5a00'; ctx.fillText('老朋友下樓梯', tx, ty + fs * 0.08);
+    ctx.fillStyle = '#ffd24a'; ctx.fillText('老朋友下樓梯', tx, ty);
+    if (o.sub) { ctx.font = `700 ${fs * 0.36}px ${FONT}`; ctx.fillStyle = '#d9d2f0'; ctx.fillText(o.sub, tx, ty + fs * 0.95); }
   }
   ctx = saved; return cv;
 }
-if (/[?&]debug\b/.test(location.search)) window.__ed = { art: drawArt, get G() { return G; }, get state() { return state; }, step, render, startGame, keys, cfg: () => cfg,
+// 以指定寬度重畫目前遊戲畫面（只在 ?debug 時給商店截圖用）
+function snapFrame(w) {
+  const old = [canvas.width, canvas.height, scale];
+  canvas.width = w; canvas.height = Math.round(w * VIEW_H / VIEW_W); scale = w / VIEW_W;
+  render();
+  const out = document.createElement('canvas'); out.width = canvas.width; out.height = canvas.height;
+  out.getContext('2d').drawImage(canvas, 0, 0);
+  [canvas.width, canvas.height, scale] = old; render();
+  return out;
+}
+if (/[?&]debug\b/.test(location.search)) window.__ed = { snap: snapFrame, setMode: m => { mode = m; }, art: drawArt, get G() { return G; }, get state() { return state; }, step, render, startGame, keys, cfg: () => cfg,
   run(sec) { for (let i = 0; i < sec / STEP && state === 'playing'; i++) step(STEP); render(); return state; } };
 }
 </script>

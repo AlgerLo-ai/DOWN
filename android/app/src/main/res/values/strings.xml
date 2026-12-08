@@ -4,6 +4,6 @@
     <string name="title_activity_main">老朋友下樓梯</string>
     <string name="package_name">com.algerlo.endlessdescent</string>
     <string name="custom_url_scheme">com.algerlo.endlessdescent</string>
-    <!-- Google AdMob 應用程式 ID（目前是 Google 官方測試 ID，上架前換成自己的） -->
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <!-- Google AdMob 應用程式 ID（正式） -->
+    <string name="admob_app_id">ca-app-pub-2044285619613829~5027802567</string>
 </resources>

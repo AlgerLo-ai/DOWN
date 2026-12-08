@@ -52,11 +52,22 @@
 
 ### Google AdMob 廣告位
 
-App 畫面最下方固定留一條橫幅廣告位（網頁版網址加 `?ad` 可預覽位置）。目前用的是 Google 官方**測試** ID，換成自己的要改兩處：
+App 畫面最下方固定一條橫幅廣告（網頁版網址加 `?ad` 可預覽位置），已使用正式廣告 ID：
 
-| 項目 | 位置 |
-|---|---|
-| 應用程式 ID（`ca-app-pub-…~…`） | `android/app/src/main/res/values/strings.xml` 的 `admob_app_id` |
-| 橫幅廣告單元 ID（`ca-app-pub-…/…`） | `index.html` 的 `ADMOB.bannerId`，並把 `ADMOB.testing` 改成 `false` |
+| 項目 | 值 | 位置 |
+|---|---|---|
+| 應用程式 ID | `ca-app-pub-2044285619613829~5027802567` | `android/app/src/main/res/values/strings.xml` 的 `admob_app_id` |
+| 橫幅廣告單元 ID | `ca-app-pub-2044285619613829/7527128348` | `index.html` 的 `ADMOB.bannerId`（`ADMOB.testing` 改成 `true` 會顯示測試廣告） |
+
+> 不要點自己 App 的正式廣告；測試用的手機請先在 AdMob「設定 → 測試裝置」加入。
+
+## Google Play 上架資料
+
+- 隱私權政策：[`privacy.html`](privacy.html)（開啟 GitHub Pages 後網址為 <https://algerlo-ai.github.io/DOWN/privacy.html>）
+- 應用程式圖示 512×512：[`assets/icon-512.png`](assets/icon-512.png)
+- 主題圖片 1024×500：[`assets/store/feature-graphic.png`](assets/store/feature-graphic.png)
+- 手機螢幕截圖 1080×1920：[`assets/store/`](assets/store/) 裡的 `screenshot-1.png` ～ `screenshot-4.png`
+
+<img src="assets/store/feature-graphic.png" width="512" alt="主題圖片">
 
 > `android/app/sideload.keystore` 是側載測試用的簽章，公開在 repo 裡；要上架 Google Play 請另外建立正式金鑰並用 App Bundle（AAB）上傳。
