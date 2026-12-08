@@ -146,7 +146,11 @@ const VIEW_W = 440, VIEW_H = 620, HUD_H = 50, WALL = 16;
 const FIELD_L = WALL, FIELD_R = VIEW_W - WALL;
 const CEIL_Y = HUD_H + 20;                 // 尖刺尖端的位置
 const PW = 22, PH = 30, PLAT_W = 96, PLAT_H = 14;
-const GRAV = 1500, MAX_FALL = 560, SPRING_V = 620;
+const GRAV = 1500, MAX_FALL = 560;
+// 彈簧彈跳高度：平台本身也在上升，所以加上目前上升速度，
+// 讓腳（相對平台）最高只到上一層平台下方 22px，不會跳上上一個台階
+const SPRING_GAP = 22;
+const springV = () => G.speed + Math.sqrt(2 * GRAV * Math.max(16, G.gap - SPRING_GAP));
 const FLOOR_PX = 75, STEP = 1 / 120, FAKE_DELAY = 0.28, FLIP_T = 0.5;
 const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif';
 
@@ -468,7 +472,7 @@ function land(pl, p) {
   const first = pl.lastPlat !== p;
   pl.lastPlat = p;
   if ((first && p.type !== 'spike') || p.type === 'spring') heal(pl);   // 尖刺不算平台不回血；彈簧每彈一下都回血
-  if (p.type === 'spring') { pl.vy = -SPRING_V; pl.ground = null; p.anim = 0.18; sfx.spring(); return; }
+  if (p.type === 'spring') { pl.vy = -springV(); pl.ground = null; p.anim = 0.18; sfx.spring(); return; }
   pl.ground = p; pl.vy = 0;
   burst(pl.x + PW / 2, p.y, 5, 'rgba(200,190,230,.8)', 90, 0.4);
   if (p.type === 'fake' && p.state === 'idle') { p.state = 'trigger'; p.timer = FAKE_DELAY; }
