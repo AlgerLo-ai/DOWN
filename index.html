@@ -101,7 +101,7 @@ kbd{display:inline-block;background:#2c2750;border:1px solid #4a4380;border-bott
       <li>被平台推到頂端尖刺：扣血，並穿過腳下平台往下掉</li>
       <li>被彈簧彈到頂端尖刺：不會掉下去，會一直來回彈、一直扣血，快往旁邊逃！</li>
       <li>掉出畫面底部：直接出局</li>
-      <li>每踩上一塊「新的」平台（陷阱也算一階）回復 1 點生命</li>
+      <li>每踩上一塊「新的」平台回復 1 點生命（尖刺平台不回血；彈簧每彈一下都回血）</li>
       <li>每往下 10 階，平台上升速度加快一次</li>
     </ul>
     <div class="plats" id="platIcons"></div>
@@ -149,15 +149,15 @@ const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-s
 
 const PRESETS = {
   // 三種難度：平台上升速度 80／90／100，倍率預設 1.0（只乘在平台上升速度上）
-  easy: {name:'簡單', speedMul:1.0, scrollStart:100, scrollStep:5, scrollMax:190, gap:75, moveSpeed:200, maxHP:12, spikeDmg:4, ceilDmg:4, wSpike:15, wFake:12, wConv:12, wSpring:12},
-  hard: {name:'困難', speedMul:1.0, scrollStart:130, scrollStep:5, scrollMax:210, gap:85, moveSpeed:200, maxHP:12, spikeDmg:4, ceilDmg:4, wSpike:18, wFake:15, wConv:15, wSpring:15},
-  hell: {name:'地獄', speedMul:1.0, scrollStart:160, scrollStep:5, scrollMax:230, gap:95, moveSpeed:200, maxHP:12, spikeDmg:4, ceilDmg:4, wSpike:21, wFake:18, wConv:18, wSpring:18},
+  easy: {name:'簡單', speedMul:1.0, scrollStart:100, scrollStep:5, scrollMax:500, gap:75, moveSpeed:200, maxHP:10, spikeDmg:4, ceilDmg:4, wSpike:15, wFake:12, wConv:12, wSpring:12},
+  hard: {name:'困難', speedMul:1.0, scrollStart:130, scrollStep:5, scrollMax:500, gap:85, moveSpeed:200, maxHP:10, spikeDmg:4, ceilDmg:4, wSpike:18, wFake:15, wConv:15, wSpring:15},
+  hell: {name:'地獄', speedMul:1.0, scrollStart:160, scrollStep:5, scrollMax:500, gap:95, moveSpeed:200, maxHP:10, spikeDmg:4, ceilDmg:4, wSpike:21, wFake:18, wConv:18, wSpring:18},
 };
 const SLIDERS = [
   {k:'scrollStart', label:'初始上升速度', min:20, max:200, step:5},
   {k:'scrollStep',  label:'每 10 階加速', min:0, max:20, step:1, fmt:v=>'+'+v},
-  {k:'scrollMax',   label:'上升速度上限', min:40, max:320, step:10},
-  {k:'gap',         label:'平台間距', min:56, max:140, step:2},
+  {k:'scrollMax',   label:'上升速度上限', min:40, max:500, step:10},
+  {k:'gap',         label:'平台間距', min:56, max:140, step:1},
   {k:'moveSpeed',   label:'左右移動速度', min:100, max:320, step:10},
   {k:'maxHP',       label:'生命上限', min:1, max:20, step:1},
   {k:'spikeDmg',    label:'尖刺平台傷害', min:0, max:12, step:1},
@@ -321,7 +321,7 @@ function spawnPlatform(y, forced) {
 const isSolid = p => !(p.type === 'fake' && p.state === 'flip');
 const overlapX = (pl, p) => pl.x + PW - 4 > p.x && pl.x + 4 < p.x + p.w;
 function computeSpeed() { return speedMul * Math.min(Math.max(cfg.scrollMax, cfg.scrollStart), cfg.scrollStart + cfg.scrollStep * G.speedLevel); }
-function banner(text, t) { G.banner = { text, t, max: t }; }
+function banner(text, t, op = 1) { G.banner = { text, t, max: t, op }; }
 
 function getInput(idx) {
   let l, r;
@@ -346,7 +346,7 @@ function step(dt) {
     if (!G.demo && lvl > G.speedLevel) {
       G.speedLevel = lvl;
       const ns = computeSpeed();
-      if (ns > G.speed + 0.01) { G.speed = ns; banner('加速！', 1); sfx.speed(); }
+      if (ns > G.speed + 0.01) { G.speed = ns; banner('加速！', 0.6, 0.8); sfx.speed(); }
     }
   }
   for (const p of G.platforms) {
@@ -434,7 +434,7 @@ function land(pl, p) {
   pl.y = p.y - PH;
   const first = pl.lastPlat !== p;
   pl.lastPlat = p;
-  if (first || p.type === 'spring') heal(pl);   // 所有平台（含陷阱）都算一階；彈簧每彈一下都回血
+  if ((first && p.type !== 'spike') || p.type === 'spring') heal(pl);   // 尖刺不算平台不回血；彈簧每彈一下都回血
   if (p.type === 'spring') { pl.vy = -SPRING_V; pl.ground = null; p.anim = 0.18; sfx.spring(); return; }
   pl.ground = p; pl.vy = 0;
   burst(pl.x + PW / 2, p.y, 5, 'rgba(200,190,230,.8)', 90, 0.4);
@@ -828,7 +828,7 @@ function render() {
   if (!G.demo && G.ready > 0) drawBigText('預備…', VIEW_H * 0.42, 1, 0.6 + 0.4 * Math.sin(G.ready * 12) ** 2, '#ffffff');
   if (G.banner) {
     const b = G.banner, k = 1 + Math.max(0, b.t - (b.max - 0.15)) * 3;
-    drawBigText(b.text, VIEW_H * 0.42, k, Math.min(1, b.t / 0.25), '#ffd24a');
+    drawBigText(b.text, VIEW_H * 0.42, k, Math.min(1, b.t / 0.25) * b.op, '#ffd24a');
   }
 }
 
@@ -949,7 +949,7 @@ function refreshMenu() {
   $('btnSound').textContent = '音效：' + (soundOn ? '開' : '關');
   $('btnMusic').textContent = '音樂：' + (musicOn ? '開' : '關');
 }
-const ICONS = [['normal', '一般平台：站上去回 1 點血'], ['spike', '尖刺平台：扣血（也算一階，一樣先回 1 血）'], ['convL', '輸送帶：會把你往左／右送'],
+const ICONS = [['normal', '一般平台：站上去回 1 點血'], ['spike', '尖刺平台：扣血，不回血'], ['convL', '輸送帶：會把你往左／右送'],
                ['spring', '彈簧：每彈一下回 1 血，靠近頂端會連續撞刺'], ['fake', '翻板：站上一下就翻轉，人會掉下去']];
 function drawIcons() {
   const box = $('platIcons');
