@@ -273,7 +273,7 @@ function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
 let G = null, state = 'menu';
 const convSpeed = () => cfg.moveSpeed * 0.5;
 
-function newGame(demo) {
+function newGame(demo, attract) {
   G = { demo: !!demo, t: 0, depth: 0, floor: 1, speedLevel: 0, gap: demo ? 80 : cfg.gap,
         speed: demo ? 42 : cfg.scrollStart * speedMul, platforms: [], players: [], fx: [], pops: [], lastTypes: [],
         newSpawned: 0, shake: 0, over: false, overT: 0, banner: null, ready: demo ? 0 : 1.1, ceilFlash: 0,
@@ -286,7 +286,8 @@ function newGame(demo) {
     y += G.gap;
   }
   if (!demo) {
-    if (mode === 1) G.players.push(makePlayer(0, start.x + (PLAT_W - PW) / 2, start));
+    G.attract = !!attract;
+    if (mode === 1 || attract) G.players.push(makePlayer(0, start.x + (PLAT_W - PW) / 2, start));
     else { G.players.push(makePlayer(0, start.x + 10, start)); G.players.push(makePlayer(1, start.x + PLAT_W - 10 - PW, start)); }
   }
 }
@@ -324,6 +325,7 @@ function computeSpeed() { return speedMul * Math.min(Math.max(cfg.scrollMax, cfg
 function banner(text, t, op = 1) { G.banner = { text, t, max: t, op }; }
 
 function getInput(idx) {
+  if (G.attract) return botInput(G.players[idx]);
   let l, r;
   if (mode === 1) { l = keys.ArrowLeft || keys.KeyA || touch[0].l; r = keys.ArrowRight || keys.KeyD || touch[0].r; }
   else if (idx === 0) { l = keys.KeyA || touch[0].l; r = keys.KeyD || touch[0].r; }
@@ -335,7 +337,7 @@ function step(dt) {
   G.t += dt;
   stepFx(dt);
   if (G.ready > 0) { if ((G.ready -= dt) <= 0) { banner('GO!', 0.7); sfx.go(); } return; }
-  if (G.over) { if ((G.overT -= dt) <= 0 && state === 'playing') gameOver(); return; }
+  if (G.over) { if ((G.overT -= dt) <= 0) { if (state === 'playing') gameOver(); else if (state === 'attract') { newGame(false, true); G.ready = 0; } } return; }
 
   const s = G.speed;
   G.depth += s * dt;
@@ -363,6 +365,34 @@ function step(dt) {
 
   if (G.wallStains.length && G.wallStains.some(s => s.wy - G.depth < HUD_H - 30)) G.wallStains = G.wallStains.filter(s => s.wy - G.depth >= HUD_H - 30);
   for (const pl of G.players) if (pl.alive) { updatePlayer(pl, dt); runFx(pl, dt); }
+}
+
+// 開場自動示範用的電腦玩家：挑下方最安全的平台跳下去
+function botInput(p) {
+  if (!p || !p.alive) return 0;
+  const feet = p.y + PH, cx = p.x + PW / 2;
+  const m = p._m || (p._m = { dir: 0, from: null });
+  const score = q => (q.y - feet) + Math.abs(q.x + q.w / 2 - cx) * 0.6 +
+    (q.type === 'spike' ? 400 : q.type === 'fake' ? 60 : q.type === 'spring' ? (q.y < 260 ? 500 : 80) : 0);
+  const pick = skip => { let t = null; for (const q of G.platforms) if (q.y > feet + 4 && q !== skip && (!t || score(q) < score(t))) t = q; return t; };
+  const lp = p.lastPlat;
+  if (!p.ground && lp && lp.type === 'spring' && lp.y < 280 && feet <= lp.y + 2) {   // 彈簧太靠近頂端：快逃
+    return cx < lp.x + lp.w / 2 ? -1 : 1;
+  }
+  if (p.ground) {
+    if (p.ground.type !== 'spike' && p.ground.y > 330) { m.from = null; return 0; }
+    if (m.from !== p.ground) {
+      const t = pick(p.ground), gc = p.ground.x + p.ground.w / 2, want = t ? t.x + t.w / 2 : VIEW_W / 2;
+      m.dir = want < gc ? -1 : 1;
+      if ((m.dir < 0 && p.ground.x < FIELD_L + 20) || (m.dir > 0 && p.ground.x + p.ground.w > FIELD_R - 20)) m.dir = -m.dir;
+      m.from = p.ground;
+    }
+    return m.dir;
+  }
+  if (m.from && feet < m.from.y + 16) return m.dir;
+  const t = pick(null); if (!t) return 0;
+  const want = t.x + t.w / 2;
+  return Math.abs(want - cx) < 8 ? 0 : (want < cx ? -1 : 1);
 }
 
 // 浮誇的跑步特效：殘影、腳下揚塵、速度線、鞋底火花
@@ -825,6 +855,15 @@ function render() {
   }
   ctx.restore();
   drawCeiling(); drawCeilStains(); drawHUD();
+  if (state === 'attract') {   // 開場示範：下方閃爍提示
+    ctx.fillStyle = 'rgba(8,6,16,.62)'; ctx.fillRect(0, VIEW_H - 96, VIEW_W, 62);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `900 13px ${FONT}`; ctx.fillStyle = '#aaa4cc'; ctx.fillText('無盡下樓 · 自動示範中', VIEW_W / 2, VIEW_H - 80);
+    const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(performance.now() / 1000 * 5.5));
+    ctx.globalAlpha = a; ctx.font = `900 22px ${FONT}`; ctx.lineWidth = 5; ctx.strokeStyle = '#140f02';
+    ctx.strokeText('點擊螢幕繼續', VIEW_W / 2, VIEW_H - 54); ctx.fillStyle = '#ffd24a'; ctx.fillText('點擊螢幕繼續', VIEW_W / 2, VIEW_H - 54);
+    ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
+  }
   if (!G.demo && G.ready > 0) drawBigText('預備…', VIEW_H * 0.42, 1, 0.6 + 0.4 * Math.sin(G.ready * 12) ** 2, '#ffffff');
   if (G.banner) {
     const b = G.banner, k = 1 + Math.max(0, b.t - (b.max - 0.15)) * 3;
@@ -839,6 +878,7 @@ const isTouch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) |
 const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'];
 addEventListener('keydown', e => {
   ensureAudio();
+  if (state === 'attract') { e.preventDefault(); if (!e.repeat) toMenu(); return; }
   if (state === 'playing' && GAME_KEYS.includes(e.code)) e.preventDefault();
   keys[e.code] = true;
   if (e.repeat) return;
@@ -880,6 +920,8 @@ function updateTouch() {
 const SCREENS = ['scrMenu', 'scrHelp', 'scrPause', 'scrOver'];
 function showScreen(name) { for (const id of SCREENS) $(id).classList.toggle('hidden', id !== name); }
 let acc = 0, last = performance.now();
+function startAttract() { state = 'attract'; acc = 0; newGame(false, true); G.ready = 0; showScreen(null); updateTouch(); }
+wrap.addEventListener('click', () => { if (state === 'attract') { ensureAudio(); toMenu(); } });
 function toMenu() { state = 'menu'; stopMusic(); newGame(true); showScreen('scrMenu'); refreshMenu(); updateTouch(); }
 function startGame() {
   ensureAudio();
@@ -977,7 +1019,7 @@ function fit() {
 addEventListener('resize', fit);
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
-  if (state === 'playing') {
+  if (state === 'playing' || state === 'attract') {
     acc += dt; let n = 0;
     while (acc >= STEP && n++ < 60) { step(STEP); acc -= STEP; }
   } else if (state === 'menu') {
@@ -988,7 +1030,7 @@ function frame(now) {
   render();
   requestAnimationFrame(frame);
 }
-fit(); buildMenu(); toMenu();
+fit(); buildMenu(); refreshMenu(); startAttract();
 requestAnimationFrame(frame);
 if (/[?&]debug\b/.test(location.search)) window.__ed = { get G() { return G; }, get state() { return state; }, step, render, startGame, keys, cfg: () => cfg,
   run(sec) { for (let i = 0; i < sec / STEP && state === 'playing'; i++) step(STEP); render(); return state; } };
