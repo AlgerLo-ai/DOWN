@@ -1,4 +1,6 @@
-# DOWN — 無盡下樓
+# DOWN — 老朋友下樓梯
+
+<img src="assets/icon-512.png" width="128" alt="老朋友下樓梯 App 圖示">
 
 一款「下樓梯」類型的網頁小遊戲：平台不斷往上升，左右移動讓小礦工落到下方的平台，避開頂端尖刺，看能下到地下幾階。
 
@@ -44,6 +46,7 @@
 
 - 下載：<https://github.com/AlgerLo-ai/DOWN/releases/latest/download/endless-descent.apk>
 - 手機打開下載的 APK 安裝；第一次需允許「安裝未知來源的應用程式」。新版可直接覆蓋安裝。
+- App 圖示與啟動畫面由遊戲本身的繪圖程式產生（`assets/icon-1024.png` 可用於 Google Play 商店）。
 - 用 [Capacitor](https://capacitorjs.com/) 把 `index.html` 包成 App，設定在 `capacitor.config.json` 與 `android/`。
 
 ### Google AdMob 廣告位

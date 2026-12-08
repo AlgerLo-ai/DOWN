@@ -53,7 +53,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: 無盡下樓 Android v1.0.${{ github.run_number }}
+          name: 老朋友下樓梯 Android v1.0.${{ github.run_number }}
           body: |
             Android 安裝檔（側載用）。手機下載 `endless-descent.apk` 後點開安裝，第一次需允許「安裝未知來源的應用程式」。
             畫面最下方為 Google AdMob 橫幅廣告位（目前使用 Google 官方測試廣告）。
