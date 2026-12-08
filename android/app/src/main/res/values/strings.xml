@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">無盡下樓</string>
+    <string name="title_activity_main">無盡下樓</string>
+    <string name="package_name">com.algerlo.endlessdescent</string>
+    <string name="custom_url_scheme">com.algerlo.endlessdescent</string>
+    <!-- Google AdMob 應用程式 ID（目前是 Google 官方測試 ID，上架前換成自己的） -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

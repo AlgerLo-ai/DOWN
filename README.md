@@ -37,3 +37,22 @@
 | 地獄 | 160 | 18% | 18% | 21% | 95 | 18% |
 
 每往下 20 階平台上升速度 +10（上限 300）。選單的「平台上升倍率」滑桿（0.5×–2.0×）只影響平台上升速度，不影響人物移動。「自訂」可在進階設定裡調整所有參數。
+
+## Android App（APK）
+
+每次推送到 `main`，GitHub Actions 會自動打包 APK 並發布到 [Releases](https://github.com/AlgerLo-ai/DOWN/releases/latest)。
+
+- 下載：<https://github.com/AlgerLo-ai/DOWN/releases/latest/download/endless-descent.apk>
+- 手機打開下載的 APK 安裝；第一次需允許「安裝未知來源的應用程式」。新版可直接覆蓋安裝。
+- 用 [Capacitor](https://capacitorjs.com/) 把 `index.html` 包成 App，設定在 `capacitor.config.json` 與 `android/`。
+
+### Google AdMob 廣告位
+
+App 畫面最下方固定留一條橫幅廣告位（網頁版網址加 `?ad` 可預覽位置）。目前用的是 Google 官方**測試** ID，換成自己的要改兩處：
+
+| 項目 | 位置 |
+|---|---|
+| 應用程式 ID（`ca-app-pub-…~…`） | `android/app/src/main/res/values/strings.xml` 的 `admob_app_id` |
+| 橫幅廣告單元 ID（`ca-app-pub-…/…`） | `index.html` 的 `ADMOB.bannerId`，並把 `ADMOB.testing` 改成 `false` |
+
+> `android/app/sideload.keystore` 是側載測試用的簽章，公開在 repo 裡；要上架 Google Play 請另外建立正式金鑰並用 App Bundle（AAB）上傳。
