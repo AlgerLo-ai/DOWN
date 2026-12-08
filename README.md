@@ -58,6 +58,7 @@ App 畫面最下方固定一條橫幅廣告（網頁版網址加 `?ad` 可預覽
 |---|---|---|
 | 應用程式 ID | `ca-app-pub-2044285619613829~5027802567` | `android/app/src/main/res/values/strings.xml` 的 `admob_app_id` |
 | 橫幅廣告單元 ID | `ca-app-pub-2044285619613829/7527128348` | `index.html` 的 `ADMOB.bannerId`（`ADMOB.testing` 改成 `true` 會顯示測試廣告） |
+| 插頁廣告單元 ID | `ca-app-pub-2044285619613829/4928564369` | `index.html` 的 `ADMOB.interId`；累積遊玩滿 `ADMOB.interEvery`（180 秒）後，下次死掉時播一次 |
 
 > 不要點自己 App 的正式廣告；測試用的手機請先在 AdMob「設定 → 測試裝置」加入。
 

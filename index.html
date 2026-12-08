@@ -892,8 +892,24 @@ const IS_APP = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.is
 const AD_ON = IS_APP || /[?&]ad(&|=|$)/.test(location.search);
 const ADMOB = {
   bannerId: 'ca-app-pub-2044285619613829/7527128348',   // 正式橫幅廣告單元 ID（測試時改回 Google 測試 ID：ca-app-pub-3940256099942544/6300978111）
+  interId: 'ca-app-pub-2044285619613829/4928564369',    // 正式插頁廣告單元 ID（測試 ID：ca-app-pub-3940256099942544/1033173712）
+  interEvery: 180,                                       // 累積遊玩幾秒後，下次死掉時播一次插頁廣告
   testing: false,                                        // 改成 true 會顯示測試廣告
 };
+let adPlay = 0, interReady = false, AdM = null;
+async function prepInter() {
+  if (!AdM || interReady) return;
+  try { await AdM.prepareInterstitial({ adId: ADMOB.interId, isTesting: ADMOB.testing }); interReady = true; }
+  catch (e) { console.warn('AdMob inter', e); }
+}
+// 遊戲結束時呼叫：累積遊玩滿 3 分鐘才播（只在死掉後的自然中斷點，不會在遊戲中跳出）
+function maybeInter(sec) {
+  adPlay += sec;
+  if (!AdM || adPlay < ADMOB.interEvery) return;
+  if (!interReady) { prepInter(); return; }
+  adPlay = 0; interReady = false;
+  AdM.showInterstitial().catch(e => { console.warn('AdMob show', e); prepInter(); });
+}
 function adSlotH() { const el = $('adslot'); return el && el.classList.contains('on') ? el.offsetHeight : 0; }
 async function initAds() {
   if (!AD_ON) return;
@@ -904,6 +920,12 @@ async function initAds() {
     await A.initialize({ initializeForTesting: ADMOB.testing });
     const inset = Math.max(0, adSlotH() - 60);
     await A.showBanner({ adId: ADMOB.bannerId, adSize: 'BANNER', position: 'BOTTOM_CENTER', margin: inset, isTesting: ADMOB.testing });
+  } catch (e) { console.warn('AdMob', e); }
+  try {
+    AdM = A;
+    A.addListener('interstitialAdDismissed', () => prepInter());
+    A.addListener('interstitialAdFailedToShow', () => prepInter());
+    prepInter();
   } catch (e) { console.warn('AdMob', e); }
 }
 const isTouch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
@@ -980,6 +1002,7 @@ function gameOver() {
   }
   $('overInfo').innerHTML = html;
   showScreen('scrOver');
+  maybeInter(G.t || 0);
 }
 function toggleSound() {
   soundOn = !soundOn; if (master) master.gain.value = soundOn ? 0.8 : 0;
