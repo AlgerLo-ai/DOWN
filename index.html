@@ -149,13 +149,13 @@ const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-s
 
 const PRESETS = {
   // 三種難度：平台上升速度 80／90／100，倍率預設 1.0（只乘在平台上升速度上）
-  easy: {name:'簡單', speedMul:1.0, scrollStart:100, scrollStep:5, scrollMax:500, gap:75, moveSpeed:200, maxHP:10, spikeDmg:4, ceilDmg:4, wSpike:15, wFake:12, wConv:12, wSpring:12},
-  hard: {name:'困難', speedMul:1.0, scrollStart:130, scrollStep:5, scrollMax:500, gap:85, moveSpeed:200, maxHP:10, spikeDmg:4, ceilDmg:4, wSpike:18, wFake:15, wConv:15, wSpring:15},
-  hell: {name:'地獄', speedMul:1.0, scrollStart:160, scrollStep:5, scrollMax:500, gap:95, moveSpeed:200, maxHP:10, spikeDmg:4, ceilDmg:4, wSpike:21, wFake:18, wConv:18, wSpring:18},
+  easy: {name:'簡單', speedMul:1.0, scrollStart:100, scrollStep:10, scrollMax:300, gap:75, moveSpeed:200, maxHP:10, spikeDmg:4, ceilDmg:4, wSpike:15, wFake:12, wConv:12, wSpring:12},
+  hard: {name:'困難', speedMul:1.0, scrollStart:130, scrollStep:10, scrollMax:300, gap:85, moveSpeed:200, maxHP:10, spikeDmg:4, ceilDmg:4, wSpike:18, wFake:15, wConv:15, wSpring:15},
+  hell: {name:'地獄', speedMul:1.0, scrollStart:160, scrollStep:10, scrollMax:300, gap:95, moveSpeed:200, maxHP:10, spikeDmg:4, ceilDmg:4, wSpike:21, wFake:18, wConv:18, wSpring:18},
 };
 const SLIDERS = [
   {k:'scrollStart', label:'初始上升速度', min:20, max:200, step:5},
-  {k:'scrollStep',  label:'每 10 階加速', min:0, max:20, step:1, fmt:v=>'+'+v},
+  {k:'scrollStep',  label:'每 20 階加速', min:0, max:20, step:1, fmt:v=>'+'+v},
   {k:'scrollMax',   label:'上升速度上限', min:40, max:500, step:10},
   {k:'gap',         label:'平台間距', min:56, max:140, step:1},
   {k:'moveSpeed',   label:'左右移動速度', min:100, max:320, step:10},
@@ -344,7 +344,7 @@ function step(dt) {
   const f = Math.floor(G.depth / FLOOR_PX) + 1;
   if (f !== G.floor) {
     G.floor = f;
-    const lvl = Math.floor((f - 1) / 10);
+    const lvl = Math.floor((f - 1) / 20);
     if (!G.demo && lvl > G.speedLevel) {
       G.speedLevel = lvl;
       const ns = computeSpeed();
