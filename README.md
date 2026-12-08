@@ -45,7 +45,7 @@
 
 每次推送到 `main`，GitHub Actions 會自動打包 APK 並發布到 [Releases](https://github.com/AlgerLo-ai/DOWN/releases/latest)。
 
-- 下載：<https://github.com/AlgerLo-ai/DOWN/releases/latest/download/endless-descent.apk>
+- 下載：<https://github.com/AlgerLo-ai/DOWN/releases/latest/download/LaoPengYouXiaLouTi.apk>
 - 手機打開下載的 APK 安裝；第一次需允許「安裝未知來源的應用程式」。新版可直接覆蓋安裝。
 - App 圖示與啟動畫面由遊戲本身的繪圖程式產生（`assets/icon-1024.png` 可用於 Google Play 商店）。
 - 用 [Capacitor](https://capacitorjs.com/) 把 `index.html` 包成 App，設定在 `capacitor.config.json` 與 `android/`。
